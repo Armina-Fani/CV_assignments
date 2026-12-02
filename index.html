@@ -928,28 +928,13 @@
   <h2>Problem 1: Object Size from Calibrated Stereo</h2>
 
   <p>
-    In Module 2 the camera-to-object distance \(Z\) was measured with a tape (2103&nbsp;mm) and plugged into
-    \(X = (u-c_x)Z/f_x\). Here \(Z\) is <strong>estimated first</strong> from two photos taken a known distance
-    apart, and then used in the same perspective equations.
+    I implemented the object size estimation from Module 2 using calibrated stereos. I tested it on three objects, all from the same distance apart: a rectangular notebook, a circular palette, and a kettle. I first took the left picture, trying to keep the object at the center of the frame, and then shifted the phone 10 cm to the right at the same angle, and took the second picture. I used the same camera calibration settings found in module 2.
+    The handwritten derivation of this method can be found at the following link:  <a href="https://github.com/Armina-Fani/CV_assignments/blob/main/module7/derivation/README.md">derivation</a> 
   </p>
-  <ol>
-    <li><strong>Calibration.</strong> Intrinsics \(K\) and lens distortion come from the Module 2 chessboard
-      calibration (same phone). The rotation \(R\) and translation \(t\) between the two photos come either from
-      <code>stereo_calibrate.py</code> (chessboard pairs, \(t\) in mm) or from the photos themselves: feature matches
-      &rarr; essential matrix \(E=[t]_\times R\) &rarr; \(R\) and the direction of \(t\), with \(\lVert t\rVert = B\), the measured baseline.</li>
-    <li><strong>Correspondence.</strong> For every clicked point the match in the right photo is searched along its
-      epipolar line (in Python, along the same row of the rectified pair) with normalised cross-correlation.</li>
-    <li><strong>Depth.</strong> For a rectified pair \(d = x_L - x_R\) and \(Z = \dfrac{f\,B}{d}\). The browser searches the epipolar line
-      directly in inverse depth: \(\tilde{x}_R \sim R\,\tilde{x}_L + \tfrac{1}{Z}\,t\).</li>
-    <li><strong>Size.</strong> \(X = (u-c_x)Z/f_x,\ Y=(v-c_y)Z/f_y\) for each point, then 3-D distances:
-      <em>rectangle</em> &rarr; width and height/length, <em>circle</em> &rarr; diameter (3-D circle fit through rim points),
-      <em>any other polygon</em> &rarr; every edge. The object no longer has to face the camera squarely.</li>
-    <li><strong>Object plane.</strong> One point's depth is about ten times noisier than its sideways position
-      (\(\Delta Z \approx Z^2/(fB)\) vs \(\Delta X \approx Z/f\) per pixel). The object is flat, so its disparity
-      follows \(d = ax + by + c\); this plane is fitted (RANSAC) to the feature points inside the object and every clicked point
-      is placed on it before the size is computed. On plain scenes where the camera motion cannot be estimated, the slide is
-      assumed to be straight (\(R = I\)).</li>
-  </ol>
+
+  <p>
+    Upload two images of the same object taken at the same angle a known distance apart. Select points to estimate the size of the object.
+  </p>
 
   <div class="application">
     <div class="controls">
@@ -1000,40 +985,69 @@
     <div class="m4-scroll"><table id="m7obj_table" style="font-size:13px"></table></div>
   </div>
 
-  <p class="m4-legend">
-    Taking the photos: same phone and settings as Module 2 (portrait, 1&times;, JPEG). Take the left photo, slide the
-    phone sideways to the right by a measured \(B\) (about 1/15&ndash;1/10 of the distance to the object, e.g. 150&nbsp;mm
-    at 2&nbsp;m) keeping it pointed the same way, and take the right photo. Small accidental rotations are estimated and removed.
-    Corners on an object's edge are matched with a window moved slightly inward (so it covers the object, not the
-    background), and points that disagree with the object's plane (\(1/Z\) is linear in \(x, y\) on a plane) are corrected.
-  </p>
+   <h3>Results</h3>
 
-  <h3>Results</h3>
-  <div class="m4-scroll">
-  <table>
-    <tr><th>Object</th><th>True (mm)</th><th>Estimated (mm)</th><th>Error</th><th>Estimated Z (mm)</th><th>Notes</th></tr>
-    <tr><td>Card (rectangle)</td><td>140 &times; 200</td><td>156.0 &times; 219.6</td><td>+11.4 % / +9.8 %</td><td>1478</td>
-        <td>B = 100 mm; photos only 240 &times; 320 px, so 1 px of disparity &asymp; 6 %</td></tr>
-    <tr><td>Plate (circle)</td><td>220</td><td>515.2</td><td>+134 %</td><td>1325</td>
-        <td>first version of the code: mismatched rim points tilted the circle fit; fixed by the object-plane step</td></tr>
-  </table>
-  </div>
-  <p>Synthetic stereo pairs with exact ground truth (Module 2 intrinsics and distortion, 1.7&deg; rotation, B = 150 mm, Z &asymp; 2 m):</p>
-  <div class="m4-scroll">
-  <table>
-    <tr><th>Test</th><th>True (mm)</th><th>Estimated (mm)</th><th>Error</th></tr>
-    <tr><td>Rectangle (Python)</td><td>300 &times; 200</td><td>300.7 &times; 200.5</td><td>0.23 % / 0.24 %</td></tr>
-    <tr><td>Circle, 8 rim points (Python)</td><td>150</td><td>150.5</td><td>0.31 %</td></tr>
-    <tr><td>Polygon, 4 edges (Python)</td><td>300, 200, 300, 200</td><td>within 0.8 mm</td><td>&le; 0.27 %</td></tr>
-    <tr><td>Rectangle (this web page)</td><td>300 &times; 200</td><td>303.5 &times; 197.3</td><td>1.2 % / 1.4 %</td></tr>
-    <tr><td>Circle (this web page)</td><td>150</td><td>148.4</td><td>1.1 %</td></tr>
-    <tr><td>Plate with 3 mismatched rim points (Python)</td><td>220</td><td>218</td><td>0.9 %</td></tr>
-  </table>
+  <p>The following are my images for the rectangular object.</p>
+  <div class="canvas-grid">
+    <div class="canvas-cell">
+      <img src="module7/book_L.jpeg" alt="Left photo of the book">
+    </div>
+    <div class="canvas-cell">
+      <img src="module7/book_R.jpeg" alt="Right photo of the book">
+    </div>
   </div>
 
-  <div id="m7_offline">
-    <p class="m4-legend">Figures appear here automatically when <code>module7/stereo_output/</code> is committed.</p>
+  <p>For a true size of 140 x 200, the following is the output provided by the script stereo_measure.py:</p>
+<pre>  mean depth Z = 1461.0 mm
+  width_mm: 151.9 mm
+  height_mm: 218.5 mm
+  error width_mm: +11.9 mm (8.52 %)
+  error height_mm: +18.5 mm (9.23 %)</pre>
+
+  <p>The following images give insight into the script behavior during this estimation process.</p>
+
+  <p>The model measurements:</p>
+  <div class="canvas-grid">
+    <div class="canvas-cell">
+      <img src="module7/stereo_output/book/measured.jpg" alt="Book measurements">
+    </div>
   </div>
+
+  <p>The tracking in between the two images:</p>
+  <div class="canvas-grid">
+    <div class="canvas-cell">
+      <img src="module7/stereo_output/book/rectified_pair.jpg" alt="Matching between the two images">
+    </div>
+  </div>
+
+  <p>And the depth map:</p>
+  <div class="canvas-grid">
+    <div class="canvas-cell">
+      <img src="module7/stereo_output/book/depth_map.png" alt="Depth map of the book">
+    </div>
+  </div>
+  <p>The depth map is showing some signs of error. As an example, the book is flat against the wall, so the depth of the wall and the book should be very close, but the map displays them as far apart.</p>
+
+  <p>I include the same results for the circle example. For the actual diameter of 90 mm, the model estimated:</p>
+<pre>  mean depth Z = 1331.2 mm
+  diameter_mm: 215.3 mm
+  error diameter_mm: -4.7 mm (2.15 %)
+  saved to stereo_output/circle/</pre>
+
+  <p>The model measurements:</p>
+  <div class="canvas-grid">
+    <div class="canvas-cell">
+      <img src="module7/stereo_output/circle/measured.jpg" alt="Circle measurements">
+    </div>
+  </div>
+
+  <p>And the depth map:</p>
+  <div class="canvas-grid">
+    <div class="canvas-cell">
+      <img src="module7/stereo_output/circle/depth_map.png" alt="Depth map of the circle">
+    </div>
+  </div>
+  <p>In this example the method is better at understanding that the wall and the paint palette have similar depth, though it still makes mistakes around the top and corners.</p>
 
   <!-- ---------------- Problem 2 ---------------- -->
   <h2>Problem 2: Object Size from Uncalibrated Stereo (derivation)</h2>
@@ -1059,28 +1073,12 @@
     <p class="m4-legend">The scanned handwritten derivation (<code>module7/derivation/derivation.pdf</code>) is shown here once uploaded.</p>
   </div>
   <p>
-    <a href="https://github.com/Armina-Fani/CV_assignments/blob/main/module7/derivation/README.md">Derivation guide</a> |
+   |
     <a href="https://github.com/Armina-Fani/CV_assignments/blob/main/module7/derivation/uncalibrated_worked_example.py">Numerical check of every step</a>
   </p>
 
   <!-- ---------------- Problem 3 ---------------- -->
   <h2>Problem 3: Room Dimensions from Stereo Video</h2>
-
-  <p>
-    One phone becomes a stereo rig: while filming, slide the phone sideways along a straight edge by a measured
-    distance \(B\). The still frames at the start and end of the slide form a stereo pair, and every clicked point gets
-    its depth \(Z = fB/d\).
-  </p>
-  <p>
-    <strong>Method used (works in a room of any size).</strong> A phone cannot see a whole wall of a large room, so the
-    room is measured from <em>one spot</em>: one short slide video towards each of the four walls, showing only part of each
-    wall. Points clicked on the wall (outlets, switches, frame corners, the corner line) give the wall's plane, and the
-    perpendicular distance from the camera to that plane is used, so the phone does not have to face the wall exactly. Then
-    \[\text{length} = d_\text{front} + d_\text{back},\qquad \text{width} = d_\text{left} + d_\text{right}.\]
-    The height comes from one more video of a vertical line from floor to ceiling (a room corner): points along the whole line
-    are matched, and the height is the 3-D distance between its two ends. On plain walls with too few features to estimate
-    the camera's motion, the slide is assumed to be straight.
-  </p>
   <p>
     <strong>Interactive demo below:</strong> for a wall that fits in one frame, click its four corners to get its width and the
     room height directly.
@@ -1153,44 +1151,32 @@
     <table id="m7room_summary"></table>
   </div>
 
-  <p class="m4-legend">
-    Recording tips: landscape, 1&times;, lock focus/exposure; stand at the opposite wall so the whole target wall is visible;
-    hold still for 1&nbsp;s, slide steadily, hold still for 1&nbsp;s. Depth error grows as \(\delta Z \approx Z^2\,\delta d/(fB)\),
-    so a longer slide is more accurate.
-  </p>
 
-  <h3>Results</h3>
-  <p>Five videos from one spot, slide B = 400 mm, video focal length approximated as 1488 px (no video calibration).</p>
-  <div class="m4-scroll">
-  <table>
-    <tr><th>Video</th><th>Distance (mm)</th><th>How</th></tr>
-    <tr><td>Front wall</td><td>1202</td><td>plane through 3 clicked points (straight slide assumed: 46 matches)</td></tr>
-    <tr><td>Back wall</td><td>847</td><td>median depth of 3 points (13.0&deg; motion estimate rejected)</td></tr>
-    <tr><td>Left wall</td><td>709</td><td>plane through 3 clicked points (14.3&deg; motion estimate rejected)</td></tr>
-    <tr><td>Right wall</td><td>1240</td><td>depth of 1 point (16 matches)</td></tr>
-    <tr><td><strong>Room</strong></td><td colspan="2"><strong>length 2.05 m &times; width 1.95 m</strong>, floor area 3.99 m&sup2;</td></tr>
-    <tr><td>Height</td><td>not valid</td><td>the corner video was filmed in landscape from close by, so floor and ceiling were not both
-      in view; the 330 mm measured is only the clicked part of the corner line</td></tr>
-  </table>
-  </div>
-  <p>Synthetic 8 m &times; 6 m room (2.5 m high, only part of each wall in view, plain walls): with a careful slide the length was
-    &minus;2.1 %, width +1.0 %, height &minus;2.3 %; with a 1&deg; turn during the slide the height error grew to &minus;8.4 %.</p>
-  <div id="m7_room_offline">
-    <p class="m4-legend">Figures appear here automatically when <code>module7/room_output/</code> is committed.</p>
-  </div>
+  <h3>Part C: room measurements</h3>
 
-  <h2>Scripts</h2>
-  <div class="m4-scroll">
-  <table>
-    <tr><th>Script</th><th>What it does</th></tr>
-    <tr><td><a href="https://github.com/Armina-Fani/CV_assignments/blob/main/module7/stereo_core.py">stereo_core.py</a></td><td>Shared: pose from the essential matrix, rectification, matching, triangulation, shape sizes</td></tr>
-    <tr><td><a href="https://github.com/Armina-Fani/CV_assignments/blob/main/module7/stereo_calibrate.py">stereo_calibrate.py</a></td><td>Problem 1 (optional): stereo calibration from chessboard pairs</td></tr>
-    <tr><td><a href="https://github.com/Armina-Fani/CV_assignments/blob/main/module7/stereo_measure.py">stereo_measure.py</a></td><td>Problem 1: object size from a stereo pair (depth first, object plane, rectangle / circle / polygon); batch validation</td></tr>
-    <tr><td><a href="https://github.com/Armina-Fani/CV_assignments/blob/main/module7/derivation/uncalibrated_worked_example.py">uncalibrated_worked_example.py</a></td><td>Problem 2: numbers for checking the handwritten derivation</td></tr>
-    <tr><td><a href="https://github.com/Armina-Fani/CV_assignments/blob/main/module7/calibrate_video.py">calibrate_video.py</a></td><td>Problem 3: calibrates the phone's video mode</td></tr>
-    <tr><td><a href="https://github.com/Armina-Fani/CV_assignments/blob/main/module7/room_dimensions.py">room_dimensions.py</a></td><td>Problem 3: distances to the 4 walls from one spot (length = front + back, width = left + right) and the height from a corner video, in one command; also a corner method for walls that fit in one frame</td></tr>
-    <tr><td><a href="https://github.com/Armina-Fani/CV_assignments/blob/main/module7/module7.js">module7.js</a></td><td>Browser version of Problems 1 and 3 (this page)</td></tr>
-  </table>
+  <p>I will begin by saying that I could not capture the correct videos with my phone to be able to accurately measure a room. I believe that with a correct video this script can give good results. I took five stereo videos from one spot, each time facing one wall so that my phone was parallel with that wall. With my phone in landscape, I took a video sliding my phone 400 mm to the right. I also took one video of a corner of the room, but because I could not fit the floor to ceiling in my video the estimation failed. The final estimations from the method were:</p>
+<pre>Length = front + back = 2049 mm
+Width  = left + right = 1949 mm
+Height                = 330 mm
+Floor area: 3.99 m^2,  volume: 1.32 m^3</pre>
+
+  <p>I also estimated video calibration from the camera calibration I got in module 2, so that could be another contributing factor to the issue.</p>
+  <p>These are some examples of the epipolar lines for different walls:</p>
+  <div class="canvas-grid">
+    <div class="canvas-cell">
+      <img src="module7/room_output/front_rectified_pair.jpg" alt="Front wall">
+    </div>
+    <div class="canvas-cell">
+      <img src="module7/room_output/back_rectified_pair.jpg" alt="Back wall">
+    </div>
+  </div>
+  <div class="canvas-grid">
+    <div class="canvas-cell">
+      <img src="module7/room_output/left_rectified_pair.jpg" alt="Left wall">
+    </div>
+    <div class="canvas-cell">
+      <img src="module7/room_output/right_rectified_pair.jpg" alt="Right wall">
+    </div>
   </div>
 
 </div>
