@@ -1009,21 +1009,21 @@
   <p>The model measurements:</p>
   <div class="canvas-grid">
     <div class="canvas-cell">
-      <img src="module7/stereo_output/book/measured.jpg" alt="Book measurements">
+      <img src="module7/stereo_output/book/measured.jpeg" alt="Book measurements">
     </div>
   </div>
 
   <p>The tracking in between the two images:</p>
   <div class="canvas-grid">
     <div class="canvas-cell">
-      <img src="module7/stereo_output/book/rectified_pair.jpg" alt="Matching between the two images">
+      <img src="module7/stereo_output/book/rectified_pair.jpeg" alt="Matching between the two images">
     </div>
   </div>
 
   <p>And the depth map:</p>
   <div class="canvas-grid">
     <div class="canvas-cell">
-      <img src="module7/stereo_output/book/depth_map.png" alt="Depth map of the book">
+      <img src="module7/stereo_output/book/depth_map.jpeg" alt="Depth map of the book">
     </div>
   </div>
   <p>The depth map is showing some signs of error. As an example, the book is flat against the wall, so the depth of the wall and the book should be very close, but the map displays them as far apart.</p>
@@ -1037,45 +1037,18 @@
   <p>The model measurements:</p>
   <div class="canvas-grid">
     <div class="canvas-cell">
-      <img src="module7/stereo_output/circle/measured.jpg" alt="Circle measurements">
+      <img src="module7/stereo_output/circle/measured.jpeg" alt="Circle measurements">
     </div>
   </div>
 
   <p>And the depth map:</p>
   <div class="canvas-grid">
     <div class="canvas-cell">
-      <img src="module7/stereo_output/circle/depth_map.png" alt="Depth map of the circle">
+      <img src="module7/stereo_output/circle/depth_map.jpeg" alt="Depth map of the circle">
     </div>
   </div>
   <p>In this example the method is better at understanding that the wall and the paint palette have similar depth, though it still makes mistakes around the top and corners.</p>
 
-  <!-- ---------------- Problem 2 ---------------- -->
-  <h2>Problem 2: Object Size from Uncalibrated Stereo (derivation)</h2>
-
-  <p>
-    With uncalibrated stereo the <em>extrinsics</em> \(R, t\) are unknown; each camera's intrinsics \(K\) are known from its
-    own calibration. The handwritten derivation below goes through these steps:
-  </p>
-  <ol>
-    <li>Epipolar plane: \(\mathbf{x}_l\cdot(t\times\mathbf{x}_l)=0\) with \(\mathbf{x}_l = R\mathbf{x}_r + t\) gives
-      \(\mathbf{x}_l^T E\,\mathbf{x}_r = 0,\ E=[t]_\times R\).</li>
-    <li>Pixels: \(\mathbf{u}_l^T F\,\mathbf{u}_r = 0\) with \(F = K_l^{-T}E\,K_r^{-1}\).</li>
-    <li>Each match gives one linear equation in the 9 entries of \(F\). With 8 or more matches,
-      \(\min\lVert A\mathbf f\rVert^2\) s.t. \(\lVert\mathbf f\rVert=1\) gives the eigenvector of \(A^TA\) with the
-      smallest eigenvalue. Then enforce rank 2.</li>
-    <li>\(E = K_l^T F K_r\); SVD \(E=U\,\mathrm{diag}(1,1,0)V^T\) &rarr; \(t=\pm\mathbf u_3,\ R = UWV^T\) or \(UW^TV^T\);
-      keep the one with the points in front of both cameras.</li>
-    <li>Scale: \(\lVert t\rVert\) is unknown, so it is set by the measured baseline (or a known length in the scene).</li>
-    <li>Triangulation: a \(4\times3\) system \(A\mathbf{x}_l=\mathbf b\) from both projection equations, solved by least squares.
-      Its 3rd component is the depth \(Z\). Then measure the 3-D distances as in Problem 1.</li>
-  </ol>
-  <div id="m7_derivation">
-    <p class="m4-legend">The scanned handwritten derivation (<code>module7/derivation/derivation.pdf</code>) is shown here once uploaded.</p>
-  </div>
-  <p>
-   |
-    <a href="https://github.com/Armina-Fani/CV_assignments/blob/main/module7/derivation/uncalibrated_worked_example.py">Numerical check of every step</a>
-  </p>
 
   <!-- ---------------- Problem 3 ---------------- -->
   <h2>Problem 3: Room Dimensions from Stereo Video</h2>
