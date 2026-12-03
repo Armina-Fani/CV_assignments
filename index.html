@@ -740,9 +740,9 @@
 
   <p>
     Optical flow assigns every pixel a motion vector (how far and in which direction it moved
-    between two frames). From it we can read off <strong>how fast</strong> and <strong>which way</strong>
-    things move, <strong>whether the camera itself moved</strong> (most of the scene moving together),
-    and <strong>which objects move independently</strong> of the camera. Upload a video below to see this
+    between two frames). From it we can read off how fast and which way
+    things move, whether the camera itself moved,
+    and which objects move independently of the camera. Upload a video below to see this
     live. Dense flow is computed with Farneback's method, and camera motion is found by fitting a
     pan/zoom/rotation model with RANSAC.
   </p>
@@ -830,34 +830,23 @@
     <div class="m4-scroll"><table id="m6_trackTable"></table></div>
   </div>
 
-  <p>Offline results from <code>optical_flow.py</code> on my two 30-second videos:</p>
+  <p>Offline results from <code>optical_flow.py</code> on my one of mt two 30-second videos:</p>
   <div class="canvas-grid">
-    <div class="canvas-cell">
-      <video controls muted playsinline style="width:100%">
-        <source src="module6/flow_output/video1/flow_video_h264.mp4" type="video/mp4">
-        <source src="module6/flow_output/video1/flow_video.webm" type="video/webm">
-      </video>
-      <div class="cell-label">Video 1: original | flow</div>
-    </div>
     <div class="canvas-cell">
       <video controls muted playsinline style="width:100%">
         <source src="module6/flow_output/video2/flow_video_h264.mp4" type="video/mp4">
         <source src="module6/flow_output/video2/flow_video.webm" type="video/webm">
       </video>
-      <div class="cell-label">Video 2: original | flow</div>
+      <div class="cell-label">Video 2: original flow</div>
     </div>
   </div>
   <div class="figure">
-    <img src="module6/flow_output/video1/motion_over_time.png" alt="Motion over time, video 1">
-    <div class="figure-caption">Fig. 1: Motion over time for video 1 (speed, moving area, camera pan).</div>
+    <img src="module6/flow_output/video2/motion_over_time.png" alt="Motion over time, video 1">
+    <div class="figure-caption">Fig. 1: Motion over time for video 2 (speed, moving area, camera pan).</div>
   </div>
   <div class="figure">
-    <img src="module6/tracking_output/video1/tracking_validation.png" alt="Tracking validation, video 1">
-    <div class="figure-caption">Fig. 2: Two consecutive frames of video 1: LK prediction vs. actual pixel location.</div>
-  </div>
-  <div class="figure">
-    <img src="module6/tracking_output/video2/tracking_validation.png" alt="Tracking validation, video 2">
-    <div class="figure-caption">Fig. 3: The same check for video 2.</div>
+    <img src="module6/tracking_output/video2/tracking_validation.png" alt="Tracking validation, video 1">
+    <div class="figure-caption">Fig. 2: Two consecutive frames of video 2: LK prediction vs. actual pixel location.</div>
   </div>
 
   <!-- ---------------- Part B ---------------- -->
