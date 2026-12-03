@@ -9,15 +9,6 @@ CSc 8830 Computer Vision. Each script has a README block at the top with full de
 | `sfm_planar.py` | B | Structure from motion of a flat object from 4 photos: camera positions, 3-D points, object boundary and size |
 | `module6.js` | A | Browser version of Part A for the Module 6 tab of `index.html` |
 
-## Setup
-
-```bash
-pip install opencv-python numpy matplotlib
-```
-
-Optional: install [ffmpeg](https://ffmpeg.org/). If it is installed, the flow videos are also saved as H.264. If not, they are saved as WebM. Either format plays on the web page.
-
-## Commands (output folders match the web page)
 
 Put your two videos in `module6/videos/` and run these from inside `module6/`:
 
@@ -39,12 +30,7 @@ python sfm_planar.py --images sfm_images/1.jpg sfm_images/2.jpg sfm_images/3.jpg
 
 ## Photos for Part B
 
-* Use the same phone and settings as the Module 2 calibration: portrait, 1× zoom, no "portrait mode", no cropping.
-* Save as JPEG. iPhones save HEIC by default, which OpenCV cannot read. Either set Settings → Camera → Formats → Most Compatible, or export the photos as JPEG.
+* Use the same phone and settings as the Module 2 calibration: portrait, 1× zoom, no "portrait mode", and no cropping. Save as JPEG. 
 * Use a flat, textured object on a textured surface, filling about half the frame.
 * Take the 4 photos from clearly different positions, moving about 20–40 cm between shots and turning the phone towards the object.
 * For photo 1, measure the straight-line distance from the phone to the centre of the object. Also measure the object's real width and height (`--true_size`).
-
-## Large files
-
-Phone videos can exceed GitHub's 100 MB file limit. Either leave `videos/` out of the repo (the processed `flow_output` videos are much smaller), or shorten them to the 30 s you use first.
